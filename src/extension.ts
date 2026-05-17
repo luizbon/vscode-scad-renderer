@@ -5,10 +5,11 @@ import { PreviewPanel } from './PreviewPanel';
 import which from 'which';
 import * as os from 'os';
 import { ScadRunner } from './scadRunner';
-import { registerChatParticipant, registerAiCommands } from './aiAssistant';
+import { registerAiCommands, registerChatParticipant } from './aiAssistant';
 import { registerScadTools } from './agents/tools';
 import { InstructionManager } from './agents/instructionManager';
 import { initTelemetry, sendEvent, sendError } from './telemetry';
+import { ConfigManager } from './mcp/ConfigManager';
 
 let scadInstallationChecked = false;
 let cachedScadPath: string | undefined;
@@ -114,6 +115,62 @@ export function activate(context: vscode.ExtensionContext) {
     const getContextualUri = () => contextualFileUri;
     registerChatParticipant(context, setContextualUri, getContextualUri);
     registerAiCommands(context, setContextualUri);
+
+    context.subscriptions.push(
+        vscode.commands.registerCommand('scad-renderer.mcp.setupAccounts', async () => {
+            const configManager = new ConfigManager(context);
+            const platforms = [
+                { label: 'Onshape', value: 'onshape' },
+                { label: 'Fusion 360', value: 'fusion360' }
+            ];
+
+            const selected = await vscode.window.showQuickPick(platforms, {
+                placeHolder: 'Select a CAD platform to configure'
+            });
+
+            if (!selected) { return; }
+
+            const platform = selected.value;
+            let credentials: any = {};
+
+            if (platform === 'onshape') {
+                const accessKey = await vscode.window.showInputBox({
+                    prompt: 'Enter your Onshape Access Key',
+                    password: true,
+                    ignoreFocusOut: true
+                });
+                if (!accessKey) { return; }
+
+                const secretKey = await vscode.window.showInputBox({
+                    prompt: 'Enter your Onshape Secret Key',
+                    password: true,
+                    ignoreFocusOut: true
+                });
+                if (!secretKey) { return; }
+
+                credentials = { accessKey, secretKey };
+            } else if (platform === 'fusion360') {
+                const clientId = await vscode.window.showInputBox({
+                    prompt: 'Enter your Fusion 360 Client ID',
+                    password: true,
+                    ignoreFocusOut: true
+                });
+                if (!clientId) { return; }
+
+                const clientSecret = await vscode.window.showInputBox({
+                    prompt: 'Enter your Fusion 360 Client Secret',
+                    password: true,
+                    ignoreFocusOut: true
+                });
+                if (!clientSecret) { return; }
+
+                credentials = { clientId, clientSecret };
+            }
+
+            await configManager.setCredentials(platform, credentials);
+            vscode.window.showInformationMessage(`Credentials for \${selected.label} saved securely.`);
+        })
+    );
 
     context.subscriptions.push(
         vscode.commands.registerCommand('scad-renderer.preview', async (uri?: vscode.Uri) => {

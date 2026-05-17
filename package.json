@@ -105,6 +105,12 @@
         "icon": "$(eye)"
       },
       {
+        "command": "scad-renderer.mcp.setupAccounts",
+        "title": "Setup CAD Accounts",
+        "category": "SCAD",
+        "icon": "$(key)"
+      },
+      {
         "command": "scad-renderer.ai.optimize",
         "title": "Optimise for 3D Printing",
         "category": "SCAD AI",
