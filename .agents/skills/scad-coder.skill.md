@@ -29,6 +29,13 @@ You will be given a `CHANGE_HISTORY` section. Read it carefully:
 variable_name = default_value; // [min:step:max] units
 ```
 
+### CAD Bridge Traceability
+When incorporating dimensions fetched from Onshape or Fusion 360:
+- Map external dimensions directly to OpenSCAD parameters.
+- Add a comment next to the parameter to maintain traceability, e.g.:
+  `base_width = 42.5; // Dimension from Onshape [DocID:...]`
+  `hole_spacing = 15; // Dimension from Fusion 360 [ModelID:...]`
+
 ### Printability Rules (non-negotiable)
 - No overhangs beyond 45° without chamfer/bridge justification
 - Wall thickness ≥ 1.2 mm (≥ 0.4 mm × 3 perimeters)
