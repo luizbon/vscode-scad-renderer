@@ -14,14 +14,17 @@ export class McpManager {
 
     constructor(
         private readonly command: string,
-        private readonly args: string[] = []
+        private readonly args: string[] = [],
+        private readonly env: Record<string, string> = {}
     ) {}
 
     /**
      * Spawns the MCP server process and sets up communication channels.
      */
     public startServer(): void {
-        this.process = child_process.spawn(this.command, this.args);
+        this.process = child_process.spawn(this.command, this.args, {
+            env: { ...process.env, ...this.env }
+        });
 
         if (!this.process.stdout) {
             throw new Error('Failed to capture server stdout');
@@ -116,7 +119,17 @@ export class McpManager {
                         name: tool.name,
                         arguments: options.input
                     });
-                    return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(JSON.stringify(result.content))]);
+
+                    // Map MCP content items to VS Code tool result parts
+                    const parts = (result.content || []).map((content: any) => {
+                        if (content.type === 'text') {
+                            return new vscode.LanguageModelTextPart(content.text);
+                        }
+                        // Fallback for other content types as JSON
+                        return new vscode.LanguageModelTextPart(JSON.stringify(content));
+                    });
+
+                    return new vscode.LanguageModelToolResult(parts);
                 }
             });
             disposables.push(disposable);
