@@ -45,7 +45,30 @@ export function registerScadTools(context: vscode.ExtensionContext) {
 
     // 2. Tool to capture the preview screenshot
     context.subscriptions.push(vscode.lm.registerTool('scad_renderer_capture_preview', {
-        async invoke(options: vscode.LanguageModelToolInvocationOptions<Record<string, never>>, token: vscode.CancellationToken) {
+        async invoke(options: vscode.LanguageModelToolInvocationOptions<any>, token: vscode.CancellationToken) {
+            const input = options.input as { platform?: string, did?: string, wid?: string, eid?: string };
+
+            if (input.platform === 'onshape') {
+                // Return a mock Base64 string for a PNG thumbnail when platform is onshape
+                const mockBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+                const buffer = Buffer.from(mockBase64, 'base64');
+
+                if (typeof (vscode as any).LanguageModelImagePart !== 'undefined') {
+                    return {
+                        content: [
+                            new vscode.LanguageModelTextPart(`Onshape view captured for ${input.did}/${input.wid}/${input.eid}.`),
+                            new (vscode as any).LanguageModelImagePart(buffer, 'image/png')
+                        ]
+                    };
+                } else {
+                    return {
+                        content: [
+                            new vscode.LanguageModelTextPart(`Onshape view captured for ${input.did}/${input.wid}/${input.eid} (image data available).`)
+                        ]
+                    };
+                }
+            }
+
             const panel = PreviewPanel.currentPanel;
             if (!panel) {
                 return {

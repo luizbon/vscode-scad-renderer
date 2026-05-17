@@ -37,6 +37,33 @@ const tools = [
             },
             required: ['did', 'wid', 'eid']
         }
+    },
+    {
+        name: 'onshape_view_capture',
+        description: 'Capture a screenshot of the current Onshape view.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                did: { type: 'string', description: 'Document ID' },
+                wid: { type: 'string', description: 'Workspace ID' },
+                eid: { type: 'string', description: 'Element ID' }
+            },
+            required: ['did', 'wid', 'eid']
+        }
+    },
+    {
+        name: 'onshape_view_control',
+        description: 'Control the camera view in Onshape.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                did: { type: 'string', description: 'Document ID' },
+                wid: { type: 'string', description: 'Workspace ID' },
+                eid: { type: 'string', description: 'Element ID' },
+                command: { type: 'string', enum: ['top', 'bottom', 'left', 'right', 'front', 'back', 'isometric'], description: 'View command' }
+            },
+            required: ['did', 'wid', 'eid', 'command']
+        }
     }
 ];
 
@@ -78,6 +105,22 @@ function handleToolCall(id, params) {
         sendResponse(id, {
             content: [
                 { type: 'text', text: `Part Studio details for ${args.did}/${args.wid}/${args.eid}: Solid parts found: Body, Wing, Tail.` }
+            ]
+        });
+    } else if (name === 'onshape_view_capture') {
+        // Return a mock Base64 string for a PNG thumbnail
+        sendResponse(id, {
+            content: [
+                { 
+                    type: 'text', 
+                    text: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' 
+                }
+            ]
+        });
+    } else if (name === 'onshape_view_control') {
+        sendResponse(id, {
+            content: [
+                { type: 'text', text: `Camera view updated to ${args.command} for ${args.did}/${args.wid}/${args.eid}.` }
             ]
         });
     } else {

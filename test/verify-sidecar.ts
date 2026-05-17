@@ -24,13 +24,19 @@ async function verify() {
         console.log('Available tools:', JSON.stringify(tools, null, 2));
 
         if (tools.length > 0) {
-            const toolName = tools[0].name;
-            console.log(`Calling tool: ${toolName}...`);
-            const callResult = await manager.callMethod('tools/call', {
-                name: toolName,
-                arguments: {}
+            console.log('Testing onshape_view_capture...');
+            const captureResult = await manager.callMethod('tools/call', {
+                name: 'onshape_view_capture',
+                arguments: { did: 'd1', wid: 'w1', eid: 'e1' }
             });
-            console.log('Call result:', JSON.stringify(callResult, null, 2));
+            console.log('Capture result:', JSON.stringify(captureResult, null, 2));
+
+            console.log('Testing onshape_view_control...');
+            const controlResult = await manager.callMethod('tools/call', {
+                name: 'onshape_view_control',
+                arguments: { did: 'd1', wid: 'w1', eid: 'e1', command: 'isometric' }
+            });
+            console.log('Control result:', JSON.stringify(controlResult, null, 2));
         }
 
         console.log('Verification successful!');
